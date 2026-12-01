@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jadual Kerja & Tugasan Harian</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1d1b18">
+<meta name="theme-color" content="#13233d">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -92,6 +92,74 @@ a{color:var(--petang)}
 
 /* Huruf besar di awal setiap perkataan untuk label, tajuk & butang (keputusan Faisal 18 Nov) */
 h1,h2,.tabs button,.btn,.card b,.stat .l,label,.pill,.code,.seg label,.modal .card>b,th{text-transform:capitalize}
+
+/* ===== Gaya transit (1 Dis 2026) ===== */
+:root{
+  --bg:#edf0f3;--card:#fff;--ink:#13233d;--muted:#5e6b7d;--line:#d9dfe6;--accent:#13233d;
+  --red:#d71a31;--board:#13233d;--board2:#1d3252;--led:#ffb81c;--boardTx:#f4f7fb;--boardMu:#9fb0c6;
+  --off-bg:#e4e8ed;--off:#8a95a5;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0d1420;--card:#162131;--ink:#e8edf3;--muted:#93a0b2;--line:#26344a;--accent:#e8edf3;
+  --board:#13233d;--board2:#223a5e;--off-bg:#1c2738;--off:#748196;--petang:#7b93ff;--bg:#0a0f18;
+}}
+body{font-family:"Barlow",system-ui,sans-serif;font-size:15.5px}
+h1,h2,.board .bd-code,.stat .v,.next .big,.tabs button{font-family:"Barlow Semi Condensed","Barlow",system-ui,sans-serif}
+#root{padding-top:0}
+.top{position:relative;margin:0 -16px 16px;padding:18px 16px 16px;background:var(--board);color:var(--boardTx);align-items:center;border-bottom:4px solid var(--red)}
+.top h1{font-size:23px;font-weight:700;letter-spacing:0;display:flex;align-items:center;gap:10px}
+.top h1::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;border:5px solid var(--red);background:var(--board);box-shadow:inset 0 0 0 3px var(--boardTx)}
+.top .sub{color:var(--boardMu);margin-left:32px}
+.tabs{background:var(--board2);border:0;border-radius:10px}
+.tabs button{color:var(--boardMu);font-size:15.5px;font-weight:600;display:flex;align-items:center;gap:6px}
+.tabs button svg{width:18px;height:18px;flex:none}
+.tabs button.on{background:var(--boardTx);color:var(--board)}
+.tabs .ls{display:none}
+.card{border-radius:12px}
+.btn{border-radius:8px}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.day{border-radius:8px}
+.day.today{outline:2.5px solid var(--red);outline-offset:1px}
+.day.today .n{color:var(--red)}
+.monthbar h2{font-size:22px;font-weight:700}
+.stat .v{font-size:26px;font-weight:700}
+.stat{border-radius:12px}
+/* papan info syif */
+.board{background:var(--board);color:var(--boardTx);border:0;padding:18px 18px 16px;overflow:hidden;position:relative}
+.board .bd-h{display:flex;align-items:center;gap:8px;color:var(--boardMu);font-size:14px;font-weight:600}
+.board .bd-h .dot{width:9px;height:9px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 0 rgba(61,220,132,.6);animation:bdp 2s infinite}
+.board .bd-h .dot.wait{background:var(--led);animation:none}
+@keyframes bdp{0%{box-shadow:0 0 0 0 rgba(61,220,132,.55)}70%{box-shadow:0 0 0 8px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
+@media (prefers-reduced-motion:reduce){.board .bd-h .dot{animation:none}}
+.board .bd-row{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-top:4px}
+.board .bd-code{font-size:44px;line-height:1.05;font-weight:700;letter-spacing:.01em}
+.board .bd-time{font-size:22px;font-weight:600;color:var(--led);font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.board .bd-date{font-size:17px;font-weight:600;color:var(--boardTx)}
+.board .bar{height:6px;border-radius:3px;background:var(--board2);margin:12px 0 6px;overflow:hidden}
+.board .bar i{display:block;height:100%;background:var(--red);border-radius:3px}
+.board .bd-left{font-size:14.5px;color:var(--boardMu)}
+.board .bd-left b{color:var(--boardTx)}
+.board .bd-next{border-top:1px solid var(--board2);margin-top:14px;padding-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.board .bd-next .nl{font-size:13.5px;color:var(--boardMu)}
+.board .bd-next .nc{font-size:17px;font-weight:700}
+.board .bd-next .nt{color:var(--led);font-variant-numeric:tabular-nums;font-weight:600}
+.board .btn{background:transparent;color:var(--boardTx);border-color:var(--board2);text-decoration:none}
+.board .btn:hover{border-color:var(--boardMu)}
+.board .pill{vertical-align:middle}
+/* tab bawah untuk telefon */
+@media (max-width:700px){
+  body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  .top{padding:16px 16px 14px}
+  .top h1{font-size:20px}
+  .tabs{position:fixed;z-index:8;left:0;right:0;bottom:0;max-width:none;border-radius:0;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--board);border-top:3px solid var(--red);overflow:visible}
+  .tabs button{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;padding:6px 2px;font-size:11.5px;font-weight:600;border-radius:8px;white-space:nowrap}
+  .tabs button svg{width:22px;height:22px}
+  .tabs button.on{background:var(--board2);color:var(--boardTx)}
+  .tabs button.on svg{color:var(--led)}
+  .tabs .lf{display:none}.tabs .ls{display:block}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .board .bd-code{font-size:38px}
+}
 </style>
 </head>
 <body>
@@ -360,11 +428,12 @@ function openQuick(type){
     const key=dkey(ad.y,ad.m,ad.d);(S.otManual[key]=S.otManual[key]||[]).push({start:a,end:b,note:md.querySelector('#qN').value.trim(),type});md.remove();render();save(MAN_KIND[type]+' disimpan');};
 }
 function showActiveTab(){try{const t=document.querySelector('.tabs button.on');if(t){const c=t.parentElement;const l=t.offsetLeft-c.offsetLeft,r=l+t.offsetWidth;if(r>c.scrollLeft+c.clientWidth)c.scrollLeft=r-c.clientWidth+8;else if(l<c.scrollLeft)c.scrollLeft=Math.max(0,l-8);}}catch(e){}}
+const TAB_IC={kalendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',claim:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16" cy="14.5" r="1.6"/>',ot:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',cuti:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',tetapan:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
 function render(){setTimeout(showActiveTab,0);
   if(view==='login'){renderLogin();return}
   const [y,m]=cur.split('-').map(Number);
   let h=`<div class="top"><div><h1>Jadual Kerja & Tugasan Harian</h1><div class="sub">${esc(S.name)} · No. ${esc(S.staffNo)}</div></div>
-  <div class="tabs">${[['kalendar','Kalendar'],['claim','Claim'],['ot','Rekod OT'],['cuti','Rekod Tukar Shift & Cuti'],['tetapan','Tetapan']].map(([t,l])=>`<button data-tab="${t}" class="${view===t?'on':''}">${l}</button>`).join('')}</div></div>`;
+  <div class="tabs">${[['kalendar','Kalendar','Kalendar'],['claim','Claim','Claim'],['ot','Rekod OT','Rekod OT'],['cuti','Rekod Tukar Shift & Cuti','Tukar & Cuti'],['tetapan','Tetapan','Tetapan']].map(([t,l,sh])=>`<button data-tab="${t}" class="${view===t?'on':''}" aria-label="${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TAB_IC[t]}</svg><span class="lf">${l}</span><span class="ls">${sh}</span></button>`).join('')}</div></div>`;
   const up=upcoming();
   /* Kad atas kalendar: Sedang Bertugas (kalau ada shift berjalan) + Shift Seterusnya */
   {const nw=new Date();const run=up.filter(x=>x.st<=nw);const runR=run.length?run[0].r:null;const nx=up.find(x=>x.st>nw&&x.r!==runR);
@@ -375,10 +444,12 @@ function render(){setTimeout(showActiveTab,0);
    const tgl=x=>`${HARI[x.st.getDay()]} ${x.st.getDate()} ${BULAN[x.st.getMonth()].slice(0,3)}`;
    if(run.length){const x=run[0];const r=x.r;const en=new Date(Math.max(...r.spans.map(y=>+y[1])));const st=new Date(Math.min(...r.spans.map(y=>+y[0])));
      const pct=Math.min(100,Math.max(0,(nw-st)/(en-st)*100));const lb=dayLb(r,x);
-     h+=`<div class="card next" style="display:block"><div class="sub">Sedang Bertugas</div><div class="big">${esc(lb)}</div>
-     <div>${fmtSpan(st,en)} · tamat dalam <b>${dur(en-nw)}</b></div>
-     ${nx?`<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div><div class="sub">Shift Seterusnya</div><b>${esc(dayLb(nx.r,nx))} · ${tgl(nx)}</b> <span class="sub">${fmtSpan(...daySp(nx.r))}</span> <span class="pill ${isPagi(nx.code)?'p-pagi':'p-petang'}">${rel(nx.st)}</span></div><a class="btn" style="margin-left:auto" href="${gcalLink(dayLb(nx.r,nx),...daySp(nx.r))}" target="_blank" rel="noopener">+ Google Calendar</a></div>`:''}</div>`;}
-   else if(nx){const x=nx;h+=`<div class="card next"><div><div class="sub">Shift Seterusnya</div><div class="big">${esc(dayLb(x.r,x))} · ${tgl(x)}</div><div>${fmtSpan(...daySp(x.r))} <span class="pill ${isPagi(x.code)?'p-pagi':'p-petang'}">${rel(x.st)}</span></div></div><div style="margin-left:auto"><a class="btn" href="${gcalLink(dayLb(x.r,x),...daySp(x.r))}" target="_blank" rel="noopener">+ Google Calendar</a></div></div>`}} /* Sedang Bertugas hanya semasa duty berjalan */
+     h+=`<div class="card board"><div class="bd-h"><span class="dot"></span>Sedang Bertugas</div>
+     <div class="bd-row"><span class="bd-code">${esc(lb)}</span><span class="bd-time">${fmtSpan(st,en)}</span></div>
+     <div class="bar" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct.toFixed(1)}%"></i></div>
+     <div class="bd-left">Tamat dalam <b>${dur(en-nw)}</b></div>
+     ${nx?`<div class="bd-next"><div><div class="nl">Shift Seterusnya</div><span class="nc">${esc(dayLb(nx.r,nx))}</span> · ${tgl(nx)} <span class="nt">${fmtSpan(...daySp(nx.r))}</span> <span class="pill ${isPagi(nx.code)?'p-pagi':'p-petang'}">${rel(nx.st)}</span></div><a class="btn" style="margin-left:auto" href="${gcalLink(dayLb(nx.r,nx),...daySp(nx.r))}" target="_blank" rel="noopener">+ Google Calendar</a></div>`:''}</div>`;}
+   else if(nx){const x=nx;h+=`<div class="card board"><div class="bd-h"><span class="dot wait"></span>Shift Seterusnya</div><div class="bd-row"><span class="bd-code">${esc(dayLb(x.r,x))}</span><span class="bd-time">${fmtSpan(...daySp(x.r))}</span></div><div class="bd-next" style="border:0;margin-top:6px;padding-top:0"><div><span class="bd-date">${tgl(x)}</span> <span class="pill ${isPagi(x.code)?'p-pagi':'p-petang'}">${rel(x.st)}</span></div><a class="btn" style="margin-left:auto" href="${gcalLink(dayLb(x.r,x),...daySp(x.r))}" target="_blank" rel="noopener">+ Google Calendar</a></div></div>`}} /* Sedang Bertugas hanya semasa duty berjalan */
   /* butang cepat (Bertugas) dibuang 18 Nov: semua input melalui kotak hari dalam Kalendar */
   if(view==='kalendar'||view==='claim'||view==='ot') h+=`<div class="monthbar"><button class="btn" data-mnav="-1">‹</button><h2>${BULAN[m-1]} ${y}</h2><button class="btn" data-mnav="1">›</button></div>`;
   if(view==='kalendar'){ if(!S.months[cur]) h+=`<div class="warn">Belum ada roster untuk bulan ni.${estCycle()?` OFF / REST ditunjuk sebagai <b>anggaran</b> ikut kitaran anda (${estCycle().L-2} hari kerja, OFF, REST). Ia mungkin berubah bila roster rasmi keluar.`:''}</div>`; h+=renderCal(y,m); }
@@ -1220,7 +1291,7 @@ root.addEventListener('click',e=>{
 render();
 setInterval(()=>{if(view==='kalendar')render()},60000);
 /* Kemas kini automatik untuk apps yang dipasang (PWA): semak versi baru bila apps dibuka / kembali ke depan */
-const APP_VERSION='2026-11-30.2';
+const APP_VERSION='2026-12-01.1';
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').then(reg=>{try{reg.update()}catch(e){}}).catch(()=>{}); }
 let _updShown=false,_lastChk=0;
 async function checkUpdate(manual){
