@@ -160,6 +160,48 @@ h1,h2,.board .bd-code,.stat .v,.next .big,.tabs button{font-family:"Barlow Semi 
   .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
   .board .bd-code{font-size:38px}
 }
+
+/* ===== Kalendar: senarai, amaran event, jalur syif, titik, hari lepas (1 Dis 2026) ===== */
+.caltool{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.segt{display:inline-flex;background:var(--off-bg);border-radius:9px;padding:3px}
+.segt button{border:0;background:none;font:inherit;font-weight:600;font-size:14px;color:var(--muted);padding:5px 12px;border-radius:7px;cursor:pointer;display:flex;align-items:center;gap:5px}
+.segt button svg{width:16px;height:16px}
+.segt button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(19,35,61,.15)}
+.caltool .btn{margin-left:auto;padding:6px 12px}
+.day.k-pagi{box-shadow:inset 4px 0 0 var(--pagi)}
+.day.k-petang{box-shadow:inset 4px 0 0 var(--petang)}
+.day.k-mix{box-shadow:inset 4px 0 0 var(--pagi),inset 0 -4px 0 var(--petang)}
+.day.k-stby{box-shadow:inset 4px 0 0 var(--stby)}
+.day.k-leave{box-shadow:inset 4px 0 0 var(--leave)}
+.day.past{opacity:.5}
+.day.past:hover{opacity:1}
+.day .n{display:flex;align-items:center;gap:3px}
+.dots{display:none;gap:3px;margin-left:auto}
+.dots i{width:7px;height:7px;border-radius:50%;display:block}
+.dots .dh{background:var(--hol)}.dots .de{background:var(--ev)}
+.dots .dw{width:auto;height:auto;border-radius:0;font-style:normal;font-size:11px;line-height:1;color:var(--swap)}
+.day .ev.warn{color:var(--swap)}
+@media (max-width:600px){.day .ev,.day .hol{display:none}.dots{display:flex}}
+/* paparan senarai */
+.lst{display:flex;flex-direction:column}
+.lrow{display:flex;gap:12px;padding:10px 4px 10px 10px;border-bottom:1px solid var(--line);cursor:pointer;align-items:flex-start;border-left:4px solid transparent;scroll-margin-top:12px}
+.lrow:last-child{border-bottom:0}
+.lrow.k-pagi{border-left-color:var(--pagi)}.lrow.k-petang{border-left-color:var(--petang)}.lrow.k-mix{border-left-color:transparent;background:linear-gradient(var(--pagi) 50%,var(--petang) 50%) 0 0/4px 100% no-repeat border-box}.lrow.k-stby{border-left-color:var(--stby)}.lrow.k-leave{border-left-color:var(--leave)}
+.lrow.off{background:var(--off-bg)}
+.lrow.past{opacity:.5}
+.lrow.today{background:var(--card);outline:2.5px solid var(--red);outline-offset:-2px;border-radius:6px}
+.lrow .ld{flex:none;width:44px;text-align:center}
+.lrow .ld b{display:block;font-family:"Barlow Semi Condensed","Barlow",system-ui,sans-serif;font-size:24px;line-height:1.05}
+.lrow .ld span{font-size:12px;color:var(--muted);font-weight:600}
+.lrow.today .ld b{color:var(--red)}
+.lrow .lb{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.lrow .lc{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.lrow .lc .code{font-size:13px;font-weight:700;padding:2px 7px;border-radius:6px}
+.lrow .lc .t{font-size:13.5px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;width:100%}
+.lrow .lx{font-size:13px;color:var(--muted)}
+.lrow .lx.h{color:var(--hol);font-weight:600}
+.lrow .lx.e{color:var(--ev);font-weight:600}
+.lrow .lx.w{color:var(--swap);font-weight:700}
 </style>
 </head>
 <body>
@@ -529,14 +571,26 @@ function estCycle(){
   return _estC=best&&best.sc>=0.8?{...best,last}:null;
 }
 function estDay(y,m,d){const c=estCycle();if(!c)return null;const n=Math.round(Date.UTC(y,m-1,d)/864e5);if(n<=c.last||n>c.last+400)return null;const k=((n-c.ph)%c.L+c.L)%c.L;return k===c.L-2?'OFF':k===c.L-1?'REST':null}
+let calMode=(()=>{try{return localStorage.getItem('jk_calmode')||'grid'}catch(e){return 'grid'}})();
+/* amaran event: kawasan sesak kira-kira 3 jam sebelum hingga 5 jam selepas mula event; operasi tren lewat 2100-0200 */
+function evWin(e,y,m,d){const b=new Date(y,m-1,d);const at=(h,mi)=>new Date(+b+(h*60+mi)*60000);
+  if(/operasi tren/i.test((e.title||'')+' '+(e.venue||'')))return[at(21,0),at(26,0)];
+  if(e.time){const [h,mi]=e.time.split(':').map(Number);return[at(h-3,mi),at(h+5,mi)]}
+  return[at(16,0),at(25,0)]}
+function evClash(e,r,y,m,d){if(!r||!r.spans||!r.spans.length||r.off||r.leave)return false;const [a,b]=evWin(e,y,m,d);return r.spans.some(s=>+s[0]<+b&&+s[1]>+a)}
+function dayKind(r,isEst){if(isEst||!r)return'';if(r.leave)return'k-leave';if(r.off)return'';if(r.stby)return'k-stby';if(!r.shifts||!r.shifts.length)return r.sldn?'k-pagi':'';
+  const ks=new Set(r.shifts.map(c=>isPagi(c)?'p':'b'));return ks.size>1?'k-mix':ks.has('p')?'k-pagi':'k-petang'}
+const CM_IC={grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'};
 function renderCal(y,m){
   const first=new Date(y,m-1,1).getDay();const n=monthDays(cur);const mo=S.months[cur]||{};
-  let g=`<div class="card"><div class="grid">${['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'].map(d=>`<div class="dow">${d}</div>`).join('')}`;
+  const calTool=`<div class="caltool"><div class="segt" role="group" aria-label="Paparan kalendar">${[['grid','Grid'],['list','Senarai']].map(([k,l])=>`<button data-cmode="${k}" class="${calMode===k?'on':''}" aria-pressed="${calMode===k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${CM_IC[k]}</svg>${l}</button>`).join('')}</div><button class="btn" data-today="1">Hari Ini</button></div>`;
+  const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());let L='';
+  let g=`<div class="card">${calTool}<div class="grid">${['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'].map(d=>`<div class="dow">${d}</div>`).join('')}`;
   for(let i=0;i<first;i++)g+=`<div class="day empty"></div>`;
   for(let d=1;d<=n;d++){
     const r=dayCalc(cur,d);const isT=now.getFullYear()===y&&now.getMonth()+1===m&&now.getDate()===d;
     let inner='';
-    if(!mo[d]){const es=estDay(y,m,d);inner=es?`<div class="code est" title="Anggaran ikut kitaran anda, belum ikut roster rasmi">${es}</div><div class="t">anggaran</div>`:'';}
+    let isEst=false;if(!mo[d]){const es=estDay(y,m,d);isEst=!!es;inner=es?`<div class="code est" title="Anggaran ikut kitaran anda, belum ikut roster rasmi">${es}</div><div class="t">anggaran</div>`:'';}
     else if(r.off) inner=`<div class="code p-off">${esc(r.raw)}</div>`+(r.offOT?`<div class="code p-swap">☎ OT ${esc(r.offOT)}</div>`:'');
     else if(r.leave) inner=`<div class="code ${LEAVES.includes(r.leave)?'p-leave':'p-off'}">${r.leave}</div>`;
     else if(r.oh&&!r.shifts.length) inner=`<div class="code p-off">OH</div><div class="t">Office hour</div>`;
@@ -551,13 +605,22 @@ function renderCal(y,m){
       if(r.spans.length)inner+=`<div class="t">${spanText(r)}</div>`;
       const ch=S.changes[dkey(y,m,d)];if(ch&&ch.type==='swap')inner+=`<div class="code p-swap" title="Asal: ${esc(ch.orig.join(' / '))}">⇄ tukar</div>`;
     }
-    const H=hol(y,m,d),E=evs(y,m,d);
+    const H=hol(y,m,d),E=evs(y,m,d);const hasMo=!!mo[d];
+    const isPast=new Date(y,m-1,d)<t0;const kd=hasMo?dayKind(r,isEst):'';
+    const W=E.map(e=>hasMo&&evClash(e,r,y,m,d));const anyW=W.some(Boolean);
     let top='';
     if(H) top+=`<div class="hol" title="${esc(H)}">${esc(H)}</div>`;
-    E.forEach(e=>{top+=`<div class="ev" title="${esc(e.title)} · ${esc(e.venue||'')}">★ ${esc(e.title)}</div>`});
-    g+=`<div class="day ${r.off?'off':''} ${isT?'today':''} ${H?'isHol':''}" data-day="${d}"><div class="n">${d}</div>${top}${inner}</div>`;
+    E.forEach((e,i)=>{top+=`<div class="ev${W[i]?' warn':''}" title="${esc(e.title)} · ${esc(e.venue||'')}${W[i]?' · Jangkaan sesak semasa syif anda':''}">${W[i]?'⚠':'★'} ${esc(e.title)}</div>`});
+    const dots=(H||E.length)?`<span class="dots" aria-hidden="true">${H?'<i class="dh"></i>':''}${anyW?'<i class="dw">⚠</i>':E.length?'<i class="de"></i>':''}</span>`:'';
+    const cls=`${r.off&&hasMo?'off':''} ${isT?'today':''} ${H?'isHol':''} ${kd} ${isPast&&!isT?'past':''}`;
+    g+=`<div class="day ${cls}" data-day="${d}"><div class="n">${d}${dots}</div>${top}${inner}</div>`;
+    {const dn=['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'][new Date(y,m-1,d).getDay()];let ex='';
+     if(H)ex+=`<div class="lx h">Cuti umum: ${esc(H)}</div>`;
+     E.forEach((e,i)=>{const tm=e.time?' '+e.time.replace(':',''):'';ex+=W[i]?`<div class="lx w">⚠ Jangkaan sesak: ${esc(e.title)}${tm} · ${esc(e.venue||'Bukit Jalil')}</div>`:`<div class="lx e">★ ${esc(e.title)}${tm} · ${esc(e.venue||'Bukit Jalil')}</div>`});
+     L+=`<div class="lrow ${cls}" data-day="${d}"><div class="ld"><b>${d}</b><span>${dn}</span></div><div class="lb"><div class="lc">${inner||'<span class="lx">Tiada roster</span>'}</div>${ex}</div></div>`;}
   }
-  g+=`</div><div class="legend"><span class="pill p-pagi">Pagi (A)</span><span class="pill p-petang">Petang (B)</span><span class="pill p-stby">Standby</span><span class="pill p-off">Off / Rest</span><span class="pill est">Anggaran OFF / REST</span><span class="pill p-leave">AL / EL / CL</span><span class="pill p-swap">⇄ Tukar shift</span><span class="pill p-hol">Cuti umum</span><span class="pill p-ev">★ Event Bukit Jalil / 🚆 Operasi tren</span></div><p class="note">Tekan mana-mana hari untuk tukar shift, OT dipanggil, meal break atau ops requirement. 🚆 = operasi tren khas (masuk awal / balik lewat).</p><div class="row"><button class="btn" id="dlics">Muat turun calendar bulan ni (.ics)</button><span class="note">Buka fail tu untuk masukkan shift dalam calendar phone dengan peringatan.</span></div></div>`;
+  if(calMode==='list')g=`<div class="card">${calTool}<div class="lst">${L}</div>`;
+  g+=`</div><div class="legend"><span class="pill p-pagi">Pagi (A)</span><span class="pill p-petang">Petang (B)</span><span class="pill p-stby">Standby</span><span class="pill p-off">Off / Rest</span><span class="pill est">Anggaran OFF / REST</span><span class="pill p-leave">AL / EL / CL</span><span class="pill p-swap">⇄ Tukar shift</span><span class="pill p-hol">Cuti umum</span><span class="pill p-ev">★ Event Bukit Jalil / 🚆 Operasi tren</span><span class="pill p-swap">⚠ Event semasa syif anda</span></div><p class="note">Tekan mana-mana hari untuk tukar shift, OT dipanggil, meal break atau ops requirement. 🚆 = operasi tren khas (masuk awal / balik lewat).</p><div class="row"><button class="btn" id="dlics">Muat turun calendar bulan ni (.ics)</button><span class="note">Buka fail tu untuk masukkan shift dalam calendar phone dengan peringatan.</span></div></div>`;
   const n2=monthDays(cur);let li='';
   for(let d=1;d<=n2;d++){const H=hol(y,m,d);const dn=HARI[new Date(y,m-1,d).getDay()];
     if(H)li+=`<div class="item"><span><span class="pill p-hol">Cuti</span> ${d} ${BULAN[m-1].slice(0,3)} (${dn}) · ${esc(H)}</span><span class="note">${(mo[d]||[]).join(' / ')}</span></div>`;
@@ -1256,8 +1319,10 @@ function dlIcs(){
 root.addEventListener('change',e=>{if(e.target.id==='bkLoad'&&e.target.files[0])loadBackup(e.target.files[0])});
 // ---- events ----
 root.addEventListener('click',e=>{
-  const t=e.target.closest('[data-tab],[data-ctab],[data-quick],[data-mnav],[data-ynav],[data-day],[data-msg],[data-undo],#saveEnt,#cpyot,#dlform,#dlxl,#dlx,#dlc,#cpy,#saveSet,#fillRoster,#bkSave,#dlics,#lgGo,#rsSync,#rsOut,#updChk');if(!t)return;
+  const t=e.target.closest('[data-cmode],[data-today],[data-tab],[data-ctab],[data-quick],[data-mnav],[data-ynav],[data-day],[data-msg],[data-undo],#saveEnt,#cpyot,#dlform,#dlxl,#dlx,#dlc,#cpy,#saveSet,#fillRoster,#bkSave,#dlics,#lgGo,#rsSync,#rsOut,#updChk');if(!t)return;
   if(t.id==='updChk'){checkUpdate(true);return}
+  if(t.dataset.cmode){calMode=t.dataset.cmode;try{localStorage.setItem('jk_calmode',calMode)}catch(_){};render();return}
+  if(t.dataset.today){const d=new Date();cur=`${d.getFullYear()}-${d.getMonth()+1}`;render();setTimeout(()=>{const el=document.querySelector('.lrow.today,.day.today');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},30);return}
   if(t.dataset.quick){openQuick(t.dataset.quick);return}
   if(t.dataset.ctab){ctab=t.dataset.ctab;render();return}
   if(t.dataset.ynav){const [yy,mm]=cur.split('-').map(Number);cur=`${yy+ +t.dataset.ynav}-${mm}`;render();return}
@@ -1291,7 +1356,7 @@ root.addEventListener('click',e=>{
 render();
 setInterval(()=>{if(view==='kalendar')render()},60000);
 /* Kemas kini automatik untuk apps yang dipasang (PWA): semak versi baru bila apps dibuka / kembali ke depan */
-const APP_VERSION='2026-12-01.1';
+const APP_VERSION='2026-12-01.2';
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').then(reg=>{try{reg.update()}catch(e){}}).catch(()=>{}); }
 let _updShown=false,_lastChk=0;
 async function checkUpdate(manual){
