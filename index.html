@@ -278,6 +278,13 @@ h1,h2,.board .bd-code,.stat .v,.next .big,.tabs button{font-family:"Barlow Semi 
 .card.cal .lrow .lc .code.p-off{background:none;color:rgba(238,243,251,.55)}
 .card.cal .lrow .lx.h{color:#ff8fb1}.card.cal .lrow .lx.e{color:#cdbfff}.card.cal .lrow .lx.w{color:#ffa94d}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card.cal .grid .day,.card.cal .lrow{background-color:rgba(30,45,75,.85)}}
+
+/* ===== Kalendar: biru cerah = kerja, biru gelap = off/rest (1 Dis 2026) ===== */
+.card.cal .grid .day.k-pagi,.card.cal .grid .day.k-petang,.card.cal .grid .day.k-mix,.card.cal .grid .day.k-stby,.card.cal .grid .day.k-leave{background:linear-gradient(160deg,rgba(130,175,255,.5),rgba(90,140,255,.22));border-color:rgba(190,215,255,.4)}
+.card.cal .grid .day.off{background:rgba(5,12,30,.55);border-color:rgba(255,255,255,.07);box-shadow:none!important}
+.card.cal .grid .day.off .code{color:rgba(200,215,240,.45)}
+.card.cal .lrow.k-pagi,.card.cal .lrow.k-petang,.card.cal .lrow.k-mix,.card.cal .lrow.k-stby,.card.cal .lrow.k-leave{border-left-color:#8fb8ff;background:linear-gradient(100deg,rgba(130,175,255,.38),rgba(90,140,255,.12) 70%)}
+.card.cal .lrow.off{background:rgba(5,12,30,.55);border-left-color:rgba(255,255,255,.08)}
 </style>
 </head>
 <body>
@@ -1432,7 +1439,7 @@ root.addEventListener('click',e=>{
 render();
 setInterval(()=>{if(view==='kalendar')render()},60000);
 /* Kemas kini automatik untuk apps yang dipasang (PWA): semak versi baru bila apps dibuka / kembali ke depan */
-const APP_VERSION='2026-12-01.5';
+const APP_VERSION='2026-12-01.6';
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').then(reg=>{try{reg.update()}catch(e){}}).catch(()=>{}); }
 let _updShown=false,_lastChk=0;
 async function checkUpdate(manual){
