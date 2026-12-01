@@ -285,6 +285,16 @@ h1,h2,.board .bd-code,.stat .v,.next .big,.tabs button{font-family:"Barlow Semi 
 .card.cal .grid .day.off .code{color:rgba(200,215,240,.45)}
 .card.cal .lrow.k-pagi,.card.cal .lrow.k-petang,.card.cal .lrow.k-mix,.card.cal .lrow.k-stby,.card.cal .lrow.k-leave{border-left-color:#8fb8ff;background:linear-gradient(100deg,rgba(130,175,255,.38),rgba(90,140,255,.12) 70%)}
 .card.cal .lrow.off{background:rgba(5,12,30,.55);border-left-color:rgba(255,255,255,.08)}
+
+/* lencana OT */
+.otb{display:none}
+.card.cal .grid .day .otb{display:inline-block;margin-left:auto;font-style:normal;font-size:10px;font-weight:800;line-height:1;padding:3px 4px;border-radius:5px;background:#ff9f1c;color:#13233d;letter-spacing:.02em;box-shadow:0 0 8px rgba(255,159,28,.55)}
+.card.cal .grid .day .otb+.dots{margin-left:3px}
+.card.cal .grid .day .otp{display:none}
+@media (max-width:600px){.card.cal .grid .day .otb{font-size:9px;padding:2px 3px}}
+
+@media (max-width:600px){.grid .day .dots{position:absolute;right:4px;bottom:5px;margin:0}.card.cal .grid .day .otb+.dots{margin-left:0}}
+@media (max-width:600px){.grid .day .n b{min-width:18px;height:19px}.card.cal .grid .day .otb{font-size:8.5px;padding:2px 3px;margin-right:-1px}}
 </style>
 </head>
 <body>
@@ -680,7 +690,7 @@ function renderCal(y,m){
     else if(r.sldn&&!r.shifts.length){const sp=r.ot.find(o=>o.kind==='SLDN');inner=`<div class="code p-pagi">SLDN</div>`+(sp?`<div class="t">${hhmm(sp.st,y,m,d)}–${hhmm(sp.en,y,m,d)} · OT ${fh(sp.h)} jam${r.sldnBase==='REST'?' · Rest Day':''}</div>`:'');}
     else{
       /* OT dipanggil supervisor: ganti pil "X OT" dengan "☎ OT X" di atas; semua tanda OT diletak atas, sebelum masa */
-      r.shifts.map((c,i)=>({c,i,st:r.spans[i]?+r.spans[i][0]:i})).sort((a,b)=>r.called?a.i-b.i:a.st-b.st).forEach(({c,i})=>{const lb=esc((r.labels&&r.labels[i])||c);if(r.called&&i>0)inner+=`<div class="code p-swap" title="Dipanggil supervisor">☎ OT ${lb}</div>`;else inner+=`<div class="code ${isPagi(c)?'p-pagi':'p-petang'}">${i>0?'OT ':''}${lb}</div>`});
+      r.shifts.map((c,i)=>({c,i,st:r.spans[i]?+r.spans[i][0]:i})).sort((a,b)=>r.called?a.i-b.i:a.st-b.st).forEach(({c,i})=>{const lb=esc((r.labels&&r.labels[i])||c);if(r.called&&i>0)inner+=`<div class="code p-swap" title="Dipanggil supervisor">☎ OT ${lb}</div>`;else inner+=`<div class="code ${isPagi(c)?'p-pagi':'p-petang'}">${i>0?'<span class="otp">OT </span>':''}${lb}</div>`});
       r.ot.filter(o=>o.mtype==='cover').forEach(o=>{inner+=`<div class="code p-ev" title="OT Cover Meal Break${o.note?' · '+esc(o.note):''}">OT Meal ${hhmm(o.st,r.y,r.mo,r.d)}–${hhmm(o.en,r.y,r.mo,r.d)}</div>`});
       r.ot.filter(o=>o.mtype==='signoff').forEach(o=>{inner+=`<div class="code p-ev" title="Exceed sign off${o.note?' · '+esc(o.note):''}">⏱ Sign off ${hhmm(o.en,r.y,r.mo,r.d)}</div>`});
       r.ot.filter(o=>o.mtype==='ops').forEach(o=>{const aw=/awal/.test(o.kind);inner+=`<div class="code p-ev" title="${esc(o.kind)}${o.note?' · '+esc(o.note):''}">⚑ OPS ${aw?'awal':'lewat'}</div>`});
@@ -696,7 +706,7 @@ function renderCal(y,m){
     E.forEach((e,i)=>{top+=`<div class="ev${W[i]?' evw':''}" title="${esc(e.title)} · ${esc(e.venue||'')}${W[i]?' · Jangkaan sesak semasa syif anda':''}">${W[i]?'⚠':'★'} ${esc(e.title)}</div>`});
     const dots=(H||E.length)?`<span class="dots" aria-hidden="true">${H?'<i class="dh"></i>':''}${anyW?'<i class="dw">⚠</i>':E.length?'<i class="de"></i>':''}</span>`:'';
     const cls=`${r.off&&hasMo?'off':''} ${isT?'today':''} ${H?'isHol':''} ${kd} ${isPast&&!isT?'past':''}`;
-    g+=`<div class="day ${cls}" data-day="${d}"><div class="n"><b>${d}</b>${dots}</div>${top}${inner}</div>`;
+    g+=`<div class="day ${cls}" data-day="${d}"><div class="n"><b>${d}</b>${hasMo&&((r.shifts&&r.shifts.length>1)||r.offOT)?'<i class="otb">OT</i>':''}${dots}</div>${top}${inner}</div>`;
     {const dn=['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'][new Date(y,m-1,d).getDay()];let ex='';
      if(H)ex+=`<div class="lx h">Cuti umum: ${esc(H)}</div>`;
      E.forEach((e,i)=>{const tm=e.time?' '+e.time.replace(':',''):'';ex+=W[i]?`<div class="lx w">⚠ Jangkaan sesak: ${esc(e.title)}${tm} · ${esc(e.venue||'Bukit Jalil')}</div>`:`<div class="lx e">★ ${esc(e.title)}${tm} · ${esc(e.venue||'Bukit Jalil')}</div>`});
@@ -1439,7 +1449,7 @@ root.addEventListener('click',e=>{
 render();
 setInterval(()=>{if(view==='kalendar')render()},60000);
 /* Kemas kini automatik untuk apps yang dipasang (PWA): semak versi baru bila apps dibuka / kembali ke depan */
-const APP_VERSION='2026-12-01.6';
+const APP_VERSION='2026-12-01.7';
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').then(reg=>{try{reg.update()}catch(e){}}).catch(()=>{}); }
 let _updShown=false,_lastChk=0;
 async function checkUpdate(manual){
