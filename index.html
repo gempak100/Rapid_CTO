@@ -180,7 +180,7 @@ h1,h2,.board .bd-code,.stat .v,.next .big,.tabs button{font-family:"Barlow Semi 
 .dots i{width:7px;height:7px;border-radius:50%;display:block}
 .dots .dh{background:var(--hol)}.dots .de{background:var(--ev)}
 .dots .dw{width:auto;height:auto;border-radius:0;font-style:normal;font-size:11px;line-height:1;color:var(--swap)}
-.day .ev.warn{color:var(--swap)}
+.day .ev.evw{color:var(--swap)}
 @media (max-width:600px){.day .ev,.day .hol{display:none}.dots{display:flex}}
 /* paparan senarai */
 .lst{display:flex;flex-direction:column}
@@ -202,6 +202,26 @@ h1,h2,.board .bd-code,.stat .v,.next .big,.tabs button{font-family:"Barlow Semi 
 .lrow .lx.h{color:var(--hol);font-weight:600}
 .lrow .lx.e{color:var(--ev);font-weight:600}
 .lrow .lx.w{color:var(--swap);font-weight:700}
+
+/* ===== Grid kalendar versi bersih (1 Dis 2026): petak berwarna penuh, tanpa jalur ===== */
+.grid .day{border:0;border-radius:10px;background:var(--card);box-shadow:none!important;padding:6px 6px 7px}
+.grid .day:hover{filter:brightness(.97)}
+.grid .day.k-pagi{background:var(--pagi-bg)}
+.grid .day.k-petang{background:var(--petang-bg)}
+.grid .day.k-mix{background:linear-gradient(180deg,var(--pagi-bg) 0 50%,var(--petang-bg) 50% 100%)}
+.grid .day.k-stby{background:var(--stby-bg)}
+.grid .day.k-leave{background:var(--leave-bg)}
+.grid .day.off{background:transparent;box-shadow:inset 0 0 0 1px var(--line)!important}
+.grid .day.isHol{border:0}
+.grid .day.today{outline:0}
+.grid .day .n b{font-weight:700;display:inline-grid;place-items:center;min-width:21px;height:21px;margin:-2px 0 0 -2px;border-radius:50%}
+.grid .day.today .n b{background:var(--red);color:#fff}
+.grid .day.isHol .n b{color:var(--hol)}
+.grid .day.today.isHol .n b{color:#fff}
+.grid .day .code.p-pagi,.grid .day .code.p-petang,.grid .day .code.p-off,.grid .day .code.p-stby,.grid .day .code.p-leave{background:none;padding:0 1px;font-size:13.5px;letter-spacing:.01em}
+.grid .day .code.p-off{color:var(--off)}
+.grid .day.past{opacity:.45}
+@media (max-width:600px){.grid{gap:4px}.grid .day{min-height:62px;padding:5px 4px 6px}.grid .day .code.p-pagi,.grid .day .code.p-petang,.grid .day .code.p-off,.grid .day .code.p-stby,.grid .day .code.p-leave{font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -583,7 +603,7 @@ function dayKind(r,isEst){if(isEst||!r)return'';if(r.leave)return'k-leave';if(r.
 const CM_IC={grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'};
 function renderCal(y,m){
   const first=new Date(y,m-1,1).getDay();const n=monthDays(cur);const mo=S.months[cur]||{};
-  const calTool=`<div class="caltool"><div class="segt" role="group" aria-label="Paparan kalendar">${[['grid','Grid'],['list','Senarai']].map(([k,l])=>`<button data-cmode="${k}" class="${calMode===k?'on':''}" aria-pressed="${calMode===k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${CM_IC[k]}</svg>${l}</button>`).join('')}</div><button class="btn" data-today="1">Hari Ini</button></div>`;
+  const calTool=`<div class="caltool"><div class="segt" role="group" aria-label="Paparan kalendar">${[['grid','Bulan'],['list','Senarai']].map(([k,l])=>`<button data-cmode="${k}" class="${calMode===k?'on':''}" aria-pressed="${calMode===k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${CM_IC[k]}</svg>${l}</button>`).join('')}</div><button class="btn" data-today="1">Hari Ini</button></div>`;
   const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());let L='';
   let g=`<div class="card">${calTool}<div class="grid">${['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'].map(d=>`<div class="dow">${d}</div>`).join('')}`;
   for(let i=0;i<first;i++)g+=`<div class="day empty"></div>`;
@@ -610,10 +630,10 @@ function renderCal(y,m){
     const W=E.map(e=>hasMo&&evClash(e,r,y,m,d));const anyW=W.some(Boolean);
     let top='';
     if(H) top+=`<div class="hol" title="${esc(H)}">${esc(H)}</div>`;
-    E.forEach((e,i)=>{top+=`<div class="ev${W[i]?' warn':''}" title="${esc(e.title)} · ${esc(e.venue||'')}${W[i]?' · Jangkaan sesak semasa syif anda':''}">${W[i]?'⚠':'★'} ${esc(e.title)}</div>`});
+    E.forEach((e,i)=>{top+=`<div class="ev${W[i]?' evw':''}" title="${esc(e.title)} · ${esc(e.venue||'')}${W[i]?' · Jangkaan sesak semasa syif anda':''}">${W[i]?'⚠':'★'} ${esc(e.title)}</div>`});
     const dots=(H||E.length)?`<span class="dots" aria-hidden="true">${H?'<i class="dh"></i>':''}${anyW?'<i class="dw">⚠</i>':E.length?'<i class="de"></i>':''}</span>`:'';
     const cls=`${r.off&&hasMo?'off':''} ${isT?'today':''} ${H?'isHol':''} ${kd} ${isPast&&!isT?'past':''}`;
-    g+=`<div class="day ${cls}" data-day="${d}"><div class="n">${d}${dots}</div>${top}${inner}</div>`;
+    g+=`<div class="day ${cls}" data-day="${d}"><div class="n"><b>${d}</b>${dots}</div>${top}${inner}</div>`;
     {const dn=['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'][new Date(y,m-1,d).getDay()];let ex='';
      if(H)ex+=`<div class="lx h">Cuti umum: ${esc(H)}</div>`;
      E.forEach((e,i)=>{const tm=e.time?' '+e.time.replace(':',''):'';ex+=W[i]?`<div class="lx w">⚠ Jangkaan sesak: ${esc(e.title)}${tm} · ${esc(e.venue||'Bukit Jalil')}</div>`:`<div class="lx e">★ ${esc(e.title)}${tm} · ${esc(e.venue||'Bukit Jalil')}</div>`});
@@ -1356,7 +1376,7 @@ root.addEventListener('click',e=>{
 render();
 setInterval(()=>{if(view==='kalendar')render()},60000);
 /* Kemas kini automatik untuk apps yang dipasang (PWA): semak versi baru bila apps dibuka / kembali ke depan */
-const APP_VERSION='2026-12-01.2';
+const APP_VERSION='2026-12-01.3';
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').then(reg=>{try{reg.update()}catch(e){}}).catch(()=>{}); }
 let _updShown=false,_lastChk=0;
 async function checkUpdate(manual){
