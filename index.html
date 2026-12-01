@@ -222,6 +222,63 @@ h1,h2,.board .bd-code,.stat .v,.next .big,.tabs button{font-family:"Barlow Semi 
 .grid .day .code.p-off{color:var(--off)}
 .grid .day.past{opacity:.45}
 @media (max-width:600px){.grid{gap:4px}.grid .day{min-height:62px;padding:5px 4px 6px}.grid .day .code.p-pagi,.grid .day .code.p-petang,.grid .day .code.p-off,.grid .day .code.p-stby,.grid .day .code.p-leave{font-size:12.5px}}
+
+/* ===== Kalendar glassmorphism (1 Dis 2026) ===== */
+.card.cal{position:relative;overflow:hidden;border:0;color:#eef3fb;
+  background:
+    radial-gradient(60% 45% at 100% 0%,rgba(215,26,49,.55),transparent 70%),
+    radial-gradient(55% 40% at 0% 100%,rgba(255,184,28,.35),transparent 70%),
+    radial-gradient(70% 50% at 20% 35%,rgba(70,110,255,.45),transparent 70%),
+    linear-gradient(160deg,#13233d,#0d1a30 60%,#1a1430)}
+.card.cal .caltool .segt{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.card.cal .segt button{color:rgba(238,243,251,.7)}
+.card.cal .segt button.on{background:rgba(255,255,255,.88);color:#13233d}
+.card.cal .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#eef3fb;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.card.cal .btn:hover{background:rgba(255,255,255,.18)}
+.card.cal .dow{color:rgba(238,243,251,.6)}
+.card.cal .note{color:rgba(238,243,251,.65)}
+.card.cal .grid .day{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)!important;-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);color:#eef3fb}
+.card.cal .grid .day.empty{background:none;border:0;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.card.cal .grid .day:hover{filter:none;background-color:rgba(255,255,255,.16)}
+.card.cal .grid .day.k-pagi{background:linear-gradient(160deg,rgba(255,176,32,.55),rgba(255,150,40,.22))}
+.card.cal .grid .day.k-petang{background:linear-gradient(160deg,rgba(110,140,255,.42),rgba(110,140,255,.14))}
+.card.cal .grid .day.k-mix{background:linear-gradient(180deg,rgba(255,176,32,.5) 0 50%,rgba(110,140,255,.4) 50% 100%)}
+.card.cal .grid .day.k-stby{background:linear-gradient(160deg,rgba(64,192,87,.38),rgba(64,192,87,.12))}
+.card.cal .grid .day.k-leave{background:linear-gradient(160deg,rgba(59,201,219,.38),rgba(59,201,219,.12))}
+.card.cal .grid .day.off{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.1)}
+.card.cal .day .n{color:rgba(238,243,251,.75)}
+.card.cal .grid .day.isHol .n b{color:#ff8fb1}
+.card.cal .grid .day.today .n b{color:#fff;background:var(--red);box-shadow:0 0 12px rgba(215,26,49,.8)}
+.card.cal .grid .day.today{border-color:rgba(255,255,255,.55)}
+.card.cal .day .code.p-pagi{color:#ffe08a}
+.card.cal .day .code.p-petang{color:#e3e9ff}
+.card.cal .day .code.p-off,.card.cal .day .code.est{color:rgba(238,243,251,.5)}
+.card.cal .day .code.p-stby{color:#8ce99a}
+.card.cal .day .code.p-leave{color:#99e9f2}
+.card.cal .day .t{color:rgba(238,243,251,.65)}
+.card.cal .day .ev{color:#cdbfff}
+.card.cal .day .ev.evw,.card.cal .dots .dw{color:#ffa94d}
+.card.cal .day .hol{color:#ff8fb1}
+.card.cal .dots .dh{background:#ff8fb1}.card.cal .dots .de{background:#cdbfff}
+.card.cal .grid .day.past{opacity:.4}
+/* senarai kaca */
+.card.cal .lst{gap:6px}
+.card.cal .lrow{border:1px solid rgba(255,255,255,.14);border-left-width:4px;border-radius:10px;background:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.card.cal .lrow:last-child{border-bottom:1px solid rgba(255,255,255,.14)}
+.card.cal .lrow.k-pagi{border-left-color:#ffb81c;background:linear-gradient(100deg,rgba(255,184,28,.22),rgba(255,255,255,.05) 60%)}
+.card.cal .lrow.k-petang{border-left-color:#7b93ff;background:linear-gradient(100deg,rgba(110,140,255,.26),rgba(255,255,255,.05) 60%)}
+.card.cal .lrow.k-mix{border-left-color:transparent;background:linear-gradient(#ffb81c 50%,#7b93ff 50%) 0 0/4px 100% no-repeat border-box,linear-gradient(100deg,rgba(255,184,28,.18),rgba(110,140,255,.18) 60%,rgba(255,255,255,.05))}
+.card.cal .lrow.k-stby{border-left-color:#51cf66}.card.cal .lrow.k-leave{border-left-color:#3bc9db}
+.card.cal .lrow.off{background:rgba(255,255,255,.03)}
+.card.cal .lrow.today{outline:2px solid rgba(255,255,255,.6);outline-offset:-1px;background-color:rgba(255,255,255,.14)}
+.card.cal .lrow.today .ld b{color:#ff6b81}
+.card.cal .lrow .ld span,.card.cal .lrow .lx{color:rgba(238,243,251,.65)}
+.card.cal .lrow .lc .t{color:#eef3fb}
+.card.cal .lrow .lc .code.p-pagi{background:rgba(255,184,28,.22);color:#ffd36b}
+.card.cal .lrow .lc .code.p-petang{background:rgba(110,140,255,.25);color:#c3d0ff}
+.card.cal .lrow .lc .code.p-off{background:none;color:rgba(238,243,251,.55)}
+.card.cal .lrow .lx.h{color:#ff8fb1}.card.cal .lrow .lx.e{color:#cdbfff}.card.cal .lrow .lx.w{color:#ffa94d}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card.cal .grid .day,.card.cal .lrow{background-color:rgba(30,45,75,.85)}}
 </style>
 </head>
 <body>
@@ -605,7 +662,7 @@ function renderCal(y,m){
   const first=new Date(y,m-1,1).getDay();const n=monthDays(cur);const mo=S.months[cur]||{};
   const calTool=`<div class="caltool"><div class="segt" role="group" aria-label="Paparan kalendar">${[['grid','Bulan'],['list','Senarai']].map(([k,l])=>`<button data-cmode="${k}" class="${calMode===k?'on':''}" aria-pressed="${calMode===k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${CM_IC[k]}</svg>${l}</button>`).join('')}</div><button class="btn" data-today="1">Hari Ini</button></div>`;
   const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());let L='';
-  let g=`<div class="card">${calTool}<div class="grid">${['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'].map(d=>`<div class="dow">${d}</div>`).join('')}`;
+  let g=`<div class="card cal">${calTool}<div class="grid">${['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'].map(d=>`<div class="dow">${d}</div>`).join('')}`;
   for(let i=0;i<first;i++)g+=`<div class="day empty"></div>`;
   for(let d=1;d<=n;d++){
     const r=dayCalc(cur,d);const isT=now.getFullYear()===y&&now.getMonth()+1===m&&now.getDate()===d;
@@ -639,7 +696,7 @@ function renderCal(y,m){
      E.forEach((e,i)=>{const tm=e.time?' '+e.time.replace(':',''):'';ex+=W[i]?`<div class="lx w">⚠ Jangkaan sesak: ${esc(e.title)}${tm} · ${esc(e.venue||'Bukit Jalil')}</div>`:`<div class="lx e">★ ${esc(e.title)}${tm} · ${esc(e.venue||'Bukit Jalil')}</div>`});
      L+=`<div class="lrow ${cls}" data-day="${d}"><div class="ld"><b>${d}</b><span>${dn}</span></div><div class="lb"><div class="lc">${inner||'<span class="lx">Tiada roster</span>'}</div>${ex}</div></div>`;}
   }
-  if(calMode==='list')g=`<div class="card">${calTool}<div class="lst">${L}</div>`;
+  if(calMode==='list')g=`<div class="card cal">${calTool}<div class="lst">${L}</div>`;
   g+=`</div><div class="legend"><span class="pill p-pagi">Pagi (A)</span><span class="pill p-petang">Petang (B)</span><span class="pill p-stby">Standby</span><span class="pill p-off">Off / Rest</span><span class="pill est">Anggaran OFF / REST</span><span class="pill p-leave">AL / EL / CL</span><span class="pill p-swap">⇄ Tukar shift</span><span class="pill p-hol">Cuti umum</span><span class="pill p-ev">★ Event Bukit Jalil / 🚆 Operasi tren</span><span class="pill p-swap">⚠ Event semasa syif anda</span></div><p class="note">Tekan mana-mana hari untuk tukar shift, OT dipanggil, meal break atau ops requirement. 🚆 = operasi tren khas (masuk awal / balik lewat).</p><div class="row"><button class="btn" id="dlics">Muat turun calendar bulan ni (.ics)</button><span class="note">Buka fail tu untuk masukkan shift dalam calendar phone dengan peringatan.</span></div></div>`;
   const n2=monthDays(cur);let li='';
   for(let d=1;d<=n2;d++){const H=hol(y,m,d);const dn=HARI[new Date(y,m-1,d).getDay()];
@@ -1376,7 +1433,7 @@ root.addEventListener('click',e=>{
 render();
 setInterval(()=>{if(view==='kalendar')render()},60000);
 /* Kemas kini automatik untuk apps yang dipasang (PWA): semak versi baru bila apps dibuka / kembali ke depan */
-const APP_VERSION='2026-12-01.3';
+const APP_VERSION='2026-12-01.4';
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').then(reg=>{try{reg.update()}catch(e){}}).catch(()=>{}); }
 let _updShown=false,_lastChk=0;
 async function checkUpdate(manual){
