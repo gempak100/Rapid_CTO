@@ -366,6 +366,7 @@ function parseDay(slots){
     if(/^SLDN\b/.test(u)){r.sldn=true;r.labels.push(u.trim());continue} /* SLDN 0900-1800: keseluruhan dikira OT */
     if(/^BTS\s*[AB]\b/.test(u)){r.shifts.push('BTS '+u.replace(/^BTS\s*/,'')[0]);r.labels.push(u.trim().replace(/\s+/g,' '));continue}
     if(u==='PH'){r.leave='PH';continue}
+    if(u==='MRL'){r.leave='MRL';continue}
     if(/PH\d?/.test(u)) r.ph=true;
     if(/CT/.test(u)) r.cto=true;
     const m=u.match(/\b([AB]\d)/);
@@ -1449,7 +1450,7 @@ root.addEventListener('click',e=>{
 render();
 setInterval(()=>{if(view==='kalendar')render()},60000);
 /* Kemas kini automatik untuk apps yang dipasang (PWA): semak versi baru bila apps dibuka / kembali ke depan */
-const APP_VERSION='2026-12-01.7';
+const APP_VERSION='2026-12-20.1';
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').then(reg=>{try{reg.update()}catch(e){}}).catch(()=>{}); }
 let _updShown=false,_lastChk=0;
 async function checkUpdate(manual){
