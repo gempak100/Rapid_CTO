@@ -318,7 +318,7 @@ function mergeDefaults(d){ fixOTLabels(d); d.times=d.times||{};if(!d.times.SLDN)
 try{ const ls = localStorage.getItem(LS_KEY); if(ls){ const d=JSON.parse(ls); if(d){ d.holidays=d.holidays||{}; d.events=d.events||[]; d.times=d.times||{}; S=mergeDefaults(d);} } }catch(e){}
 
 S.form=S.form||{};if(/TRAIN OPERATION/i.test(S.form.depot||''))S.form.depot='TRAIN OPS AMP LINE';delete S.form.contact;S.changes = S.changes || {}; S.otManual = S.otManual || {}; S.otDuty = S.otDuty || {}; S.excess = S.excess || {}; if(!S.times['B PTH STBY']) S.times['B PTH STBY']=['14:00','00:00']; if(!S.times['A PTH STBY']||(!S.stbyFix2&&['06:00,16:00','05:00,14:00'].includes(S.times['A PTH STBY'].join()))) S.times['A PTH STBY']=['05:00','15:00']; S.stbyFix2=1; if(!S.stbyFix1&&S.times['B PTH STBY'].join()!=='14:00,00:00') S.times['B PTH STBY']=['14:00','00:00']; S.stbyFix1=1; for(const [k,v] of Object.entries({'A4':['04:00','14:00'],'A5':['04:15','14:15'],'A6':['04:00','14:00'],'A7':['06:00','16:00'],'B4':['14:30','00:30'],'B5':['15:30','01:30'],'B6':['15:30','01:30'],'BTS A':['06:00','16:00'],'BTS B':['14:00','00:00']})) if(!S.times[k]) S.times[k]=v; if(S.ctoAuto===undefined) S.ctoAuto=true; S.form = S.form || {depot:'',designation:'',grade:'',contact:'',superior:''}; S.claimHour = S.claimHour || {on:true,jam:1,swap:true}; S.leaveEnt = S.leaveEnt || {AL:'',EL:'',CL:''};
-const LEAVES=['AL','EL','CL','MC'];const LEAVE_NAME={AL:'Cuti Tahunan',EL:'Cuti Kecemasan',CL:'Compassionate Leave',MC:'Cuti Sakit (MC)',swap:'Tukar shift'};
+const LEAVES=['AL','EL','CL','MC'];const LEAVE_NAME={MRL:'Cuti Kahwin',PH:'Cuti Umum',AL:'Cuti Tahunan',EL:'Cuti Kecemasan',CL:'Compassionate Leave',MC:'Cuti Sakit (MC)',swap:'Tukar shift'};
 const MAN_KIND={ot:'OT tambahan',meal:'Meal break',cover:'OT Cover Meal Break',ops:'Ops Requirement',signoff:'Exceed sign off'};const MAN_LINE={meal:'MEAL BREAK',cover:'OT COVER MEAL',ops:'OPS REQ',signoff:'Ex Sign Off'};
 const COVER_H=4; // OT cover meal biasanya 4 jam
 const OT_MAX=9; // OT maksimum 9 jam sehari (1 jam excess duty asal dikira berasingan)
@@ -686,7 +686,7 @@ function renderCal(y,m){
     let inner='';
     let isEst=false;if(!mo[d]){const es=estDay(y,m,d);isEst=!!es;inner=es?`<div class="code est" title="Anggaran ikut kitaran anda, belum ikut roster rasmi">${es}</div><div class="t">anggaran</div>`:'';}
     else if(r.off) inner=`<div class="code p-off">${esc(r.raw)}</div>`+(r.offOT?`<div class="code p-swap">☎ OT ${esc(r.offOT)}</div>`:'');
-    else if(r.leave) inner=`<div class="code ${LEAVES.includes(r.leave)?'p-leave':'p-off'}">${r.leave}</div>`;
+    else if(r.leave) inner=`<div class="code ${LEAVES.includes(r.leave)||r.leave==='MRL'?'p-leave':'p-off'}" title="${esc(LEAVE_NAME[r.leave]||r.leave)}">${r.leave}</div>`;
     else if(r.oh&&!r.shifts.length) inner=`<div class="code p-off">OH</div><div class="t">Office hour</div>`;
     else if(r.sldn&&!r.shifts.length){const sp=r.ot.find(o=>o.kind==='SLDN');inner=`<div class="code p-pagi">SLDN</div>`+(sp?`<div class="t">${hhmm(sp.st,y,m,d)}–${hhmm(sp.en,y,m,d)} · OT ${fh(sp.h)} jam${r.sldnBase==='REST'?' · Rest Day':''}</div>`:'');}
     else{
@@ -709,6 +709,7 @@ function renderCal(y,m){
     const cls=`${r.off&&hasMo?'off':''} ${isT?'today':''} ${H?'isHol':''} ${kd} ${isPast&&!isT?'past':''}`;
     g+=`<div class="day ${cls}" data-day="${d}"><div class="n"><b>${d}</b>${hasMo&&((r.shifts&&r.shifts.length>1)||r.offOT)?'<i class="otb">OT</i>':''}${dots}</div>${top}${inner}</div>`;
     {const dn=['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'][new Date(y,m-1,d).getDay()];let ex='';
+     if(hasMo&&r.leave==='MRL')ex+=`<div class="lx">Cuti Kahwin</div>`;
      if(H)ex+=`<div class="lx h">Cuti umum: ${esc(H)}</div>`;
      E.forEach((e,i)=>{const tm=e.time?' '+e.time.replace(':',''):'';ex+=W[i]?`<div class="lx w">⚠ Jangkaan sesak: ${esc(e.title)}${tm} · ${esc(e.venue||'Bukit Jalil')}</div>`:`<div class="lx e">★ ${esc(e.title)}${tm} · ${esc(e.venue||'Bukit Jalil')}</div>`});
      L+=`<div class="lrow ${cls}" data-day="${d}"><div class="ld"><b>${d}</b><span>${dn}</span></div><div class="lb"><div class="lc">${inner||'<span class="lx">Tiada roster</span>'}</div>${ex}</div></div>`;}
@@ -1450,7 +1451,7 @@ root.addEventListener('click',e=>{
 render();
 setInterval(()=>{if(view==='kalendar')render()},60000);
 /* Kemas kini automatik untuk apps yang dipasang (PWA): semak versi baru bila apps dibuka / kembali ke depan */
-const APP_VERSION='2026-12-20.1';
+const APP_VERSION='2026-12-20.2';
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').then(reg=>{try{reg.update()}catch(e){}}).catch(()=>{}); }
 let _updShown=false,_lastChk=0;
 async function checkUpdate(manual){
